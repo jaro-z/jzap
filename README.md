@@ -14,7 +14,10 @@ npm run preview
 
 Content (projects, links, email) lives in `src/data/content.ts`.
 
-## Deploy (Vercel)
+## Deploy (GitHub Pages)
 
-Import the repo at vercel.com/new (framework auto-detected as Astro, no config needed), or run `vercel --prod`.
-Absolute OG/canonical URLs use `VERCEL_PROJECT_PRODUCTION_URL` automatically. On a custom domain or another host, set `SITE_URL=https://yourdomain` at build time.
+Every push to `main` builds and publishes via `.github/workflows/deploy.yml`.
+Custom domain: `jaroslavzapletal.com` (`public/CNAME`), DNS at GoDaddy:
+
+- A `@` -> 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+- CNAME `www` -> `jaro-z.github.io`

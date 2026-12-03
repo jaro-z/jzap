@@ -1,9 +1,7 @@
 import { defineConfig } from 'astro/config';
 
-// SITE_URL wins (custom domain / other hosts); on Vercel the production URL is automatic.
-// With neither, canonical and OG URL tags are omitted rather than pointing at localhost.
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : undefined);
+// Canonical, OG and sitemap URLs. SITE_URL overrides it (e.g. preview hosts).
+const site = process.env.SITE_URL || 'https://jaroslavzapletal.com';
 
 export default defineConfig({
   site,
