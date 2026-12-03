@@ -1,0 +1,264 @@
+:root {
+  --blue-c: 196 100% 50%;
+  --gold-c: 51 100% 50%;
+  --blue: hsl(var(--blue-c));
+  --gold: hsl(var(--gold-c));
+  --blue-soft: hsl(196 100% 80%);
+  --blue-dim: hsl(196 35% 68%);
+  --space: hsl(227 65% 8%);
+  --void: hsl(227 65% 4%);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--void);
+  color: var(--blue-soft);
+  font-family: var(--font-mono);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.fx {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* lvh never changes when the mobile URL bar shows/hides, so no resize churn */
+#stars {
+  height: 100lvh;
+  z-index: 0;
+  /* nebula lives on the fixed canvas layer: composited, no scroll repaints */
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 10%, hsl(252 60% 18% / 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 10% 90%, hsl(196 80% 20% / 0.35), transparent 70%),
+    linear-gradient(180deg, var(--void), var(--space));
+}
+
+#saber {
+  height: 100lvh; /* stable while the mobile URL bar moves: no canvas realloc */
+  z-index: 50;
+}
+
+.layer {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap {
+  width: min(1100px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* ---------- hologram card ---------- */
+.card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, hsl(252 45% 20% / 0.85), hsl(227 65% 7% / 0.9));
+  border: 1px solid hsl(var(--blue-c) / 0.22);
+  box-shadow:
+    0 0 0 1px hsl(252 45% 30% / 0.35) inset,
+    0 10px 30px hsl(227 65% 3% / 0.6);
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.4s var(--ease-out),
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+/* scanlines */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(0deg, hsl(196 100% 70% / 0.045) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+/* glare */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx) var(--my), hsl(196 100% 70% / 0.14), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+/* while hovered, tilt follows the pointer quickly; leaving eases back via the base transition */
+a.card:hover {
+  transition-duration: 0.12s, 0.3s, 0.3s;
+  transition-timing-function: linear, ease, ease;
+}
+
+a.card:hover,
+a.card:focus-visible {
+  border-color: hsl(var(--blue-c) / 0.7);
+  box-shadow:
+    0 0 0 1px hsl(var(--blue-c) / 0.25) inset,
+    0 0 28px hsl(var(--blue-c) / 0.25),
+    0 14px 40px hsl(227 65% 3% / 0.7);
+}
+
+a.card:hover::after,
+a.card:focus-visible::after {
+  opacity: 1;
+}
+
+a.card:focus-visible {
+  outline: none;
+}
+
+a.card:active {
+  transform: perspective(900px) scale(0.985);
+}
+
+.card-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-shadow: 0 0 14px hsl(var(--gold-c) / 0.35);
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--blue-dim);
+}
+
+/* ---------- buttons ---------- */
+.btn,
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid hsl(var(--blue-c) / 0.45);
+  background: hsl(227 65% 6% / 0.7);
+  color: var(--blue-soft);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.btn {
+  padding: 0 1.2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.icon-btn {
+  width: 44px;
+}
+
+.btn.primary {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn:hover,
+.btn:focus-visible,
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 18px hsl(var(--blue-c) / 0.4);
+  transform: translateY(-2px);
+}
+
+.btn.primary:hover,
+.btn.primary:focus-visible {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px hsl(var(--gold-c) / 0.4);
+}
+
+/* ---------- reveal ----------
+   cards.ts adds .pending only to elements that start off-screen, so nothing is
+   ever hidden without JS, and nothing visible at load flashes. Uses `translate`
+   so it composes with the card tilt `transform`. */
+@keyframes flicker {
+  0% { opacity: 0; }
+  8% { opacity: 0.85; }
+  12% { opacity: 0.15; }
+  20% { opacity: 0.9; }
+  24% { opacity: 0.35; }
+  38%, 100% { opacity: 1; }
+}
+
+@keyframes rise {
+  from { translate: 0 22px; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal.pending {
+    opacity: 0;
+  }
+
+  .reveal.pending.in {
+    animation:
+      flicker 0.8s linear var(--d, 0ms) both,
+      rise 0.9s var(--ease-out) var(--d, 0ms) both;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

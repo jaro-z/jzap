@@ -1,0 +1,40 @@
+---
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section id={id} class="section wrap" aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`} class="section-title reveal">{title}</h2>
+  <slot />
+</section>
+
+<style>
+  .section {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1.75rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.35rem, 4vw, 2rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    text-shadow: 0 0 18px hsl(var(--blue-c) / 0.45);
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, hsl(var(--blue-c) / 0.6), transparent);
+  }
+</style>

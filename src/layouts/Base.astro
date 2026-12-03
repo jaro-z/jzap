@@ -1,0 +1,65 @@
+---
+import '@fontsource/orbitron/latin-700.css';
+import '@fontsource/orbitron/latin-900.css';
+import '@fontsource/space-mono/latin-400.css';
+import '@fontsource/space-mono/latin-700.css';
+import '../styles/global.css';
+import orbitron900 from '@fontsource/orbitron/files/orbitron-latin-900-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = 'Jaroslav Zapletal',
+  description = 'Jaroslav Zapletal. Consulting, automation and everything else.',
+  noindex = false,
+} = Astro.props;
+const site = Astro.site;
+const canonical = site && !noindex ? new URL(Astro.url.pathname, site) : undefined;
+const ogImage = site ? new URL('/og.jpg', site) : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Jaroslav Zapletal" />
+    <meta name="theme-color" content="#050816" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={orbitron900} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={ogImage} />
+        </>
+      )
+    }
+  </head>
+  <body>
+    <canvas id="stars" class="fx" aria-hidden="true"></canvas>
+    <canvas id="saber" class="fx" aria-hidden="true"></canvas>
+    <slot />
+    <script>
+      import '../scripts/starfield';
+      import '../scripts/saber';
+      import '../scripts/cards';
+    </script>
+  </body>
+</html>

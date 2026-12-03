@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Lost in hyperspace | Jaroslav Zapletal" noindex>
+  <main class="lost layer">
+    <p class="code">404</p>
+    <h1>Lost in hyperspace</h1>
+    <a class="btn" href="/">Return to base</a>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    min-height: 100svh;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(4rem, 20vw, 8rem);
+    color: var(--gold);
+    text-shadow: 0 0 30px hsl(var(--gold-c) / 0.4);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 4vw, 1.5rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+</style>
