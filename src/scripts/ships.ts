@@ -1,4 +1,4 @@
-// High-detail original ships and drifters. Each kind is painted ONCE into an
+// High-detail original ships. Each kind is painted ONCE into an
 // offscreen sprite (plating, greebles, pipes, vents, shading, rim light); the
 // per-frame cost is a single drawImage plus a few additive glows.
 // Coordinates: CSS px at scale 1, centred on 0,0, facing +x, lit from top-left.
@@ -20,7 +20,6 @@ export interface Kind {
   h: number;
   r: number; // hit radius at scale 1
   speed: number; // px/s
-  spin: number; // rad/s; 0 = faces its heading
   scale: [number, number];
   color: string; // debris colour
   engines: Engine[];
@@ -300,25 +299,6 @@ function blink(c: Ctx, x: number, y: number, rgb: string, on: boolean) {
   c.restore();
 }
 
-function saberBlade(c: Ctx, x1: number, y1: number, x2: number, y2: number, rgb: string) {
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  c.lineCap = 'round';
-  for (const [w, col] of [
-    [7, `rgba(${rgb},0.22)`],
-    [3.4, `rgba(${rgb},0.75)`],
-    [1.3, '#fff'],
-  ] as const) {
-    c.lineWidth = w;
-    c.strokeStyle = col;
-    c.beginPath();
-    c.moveTo(x1, y1);
-    c.lineTo(x2, y2);
-    c.stroke();
-  }
-  c.restore();
-}
-
 // ---------- the fleet ----------
 
 export const KINDS: Kind[] = [
@@ -328,7 +308,6 @@ export const KINDS: Kind[] = [
     h: 74,
     r: 32,
     speed: 170,
-    spin: 0,
     scale: [0.8, 1.3],
     color: '#c3c8cf',
     engines: [
@@ -364,71 +343,11 @@ export const KINDS: Kind[] = [
     },
   },
   {
-    // Interceptor: wedge pod between two swept, cell-paneled wings
-    w: 74,
-    h: 80,
-    r: 30,
-    speed: 200,
-    spin: 0,
-    scale: [0.8, 1.25],
-    color: '#4b5363',
-    engines: [
-      { x: -13, y: -3, r: 3.5, rgb: '140,210,255' },
-      { x: -13, y: 3, r: 3.5, rgb: '140,210,255' },
-    ],
-    paint(c, rng) {
-      for (const s of [-1, 1]) {
-        const wing = new Path2D();
-        wing.moveTo(14, 9 * s);
-        wing.quadraticCurveTo(4, 30 * s, -26, 37 * s);
-        wing.lineTo(-20, 30 * s);
-        wing.quadraticCurveTo(-6, 22 * s, -4, 9 * s);
-        wing.closePath();
-        c.save();
-        const g = c.createLinearGradient(-26, 0, 14, 0);
-        g.addColorStop(0, '#1b1f28');
-        g.addColorStop(1, '#353c4a');
-        c.fillStyle = g;
-        c.fill(wing);
-        c.clip(wing);
-        c.strokeStyle = 'rgba(130,150,185,0.35)';
-        c.lineWidth = 0.35;
-        for (let i = -30; i < 20; i += 2.6) {
-          c.beginPath();
-          c.moveTo(i, 0);
-          c.lineTo(i - 14, 40 * s);
-          c.stroke();
-        }
-        for (let j = 9; j < 40; j += 2.6) {
-          c.beginPath();
-          c.moveTo(-30, j * s);
-          c.lineTo(20, j * s);
-          c.stroke();
-        }
-        for (let i = 0; i < 14; i++) {
-          c.fillStyle = `rgba(90,140,200,${0.08 + rng() * 0.15})`;
-          c.fillRect(-24 + rng() * 34, s * (10 + rng() * 26), 2.4, 2.4);
-        }
-        c.restore();
-        c.strokeStyle = '#a7afbd';
-        c.lineWidth = 1;
-        c.stroke(wing);
-        metalPoly(c, [6, 6 * s, -6, 6 * s, -8, 10 * s, 8, 10 * s], '#6d7584', rng, { plates: 4, greebles: 4 });
-      }
-      const pod = [16, 0, 8, -8, -10, -9, -14, -5, -14, 5, -10, 9, 8, 8];
-      metalPoly(c, pod, '#79818f', rng, { plates: 14, greebles: 16, pipes: 1 });
-      glass(c, 7, 0, 7, 2.6);
-      vent(c, -11, -6.5, 5, 3);
-      vent(c, -11, 3.5, 5, 3);
-    },
-  },
-  {
     // Corsair freighter: the hero hauler, heavily greebled with a sensor dish
     w: 132,
     h: 112,
     r: 50,
     speed: 85,
-    spin: 0,
     scale: [0.75, 1.1],
     color: '#a3a7ad',
     engines: [
@@ -502,7 +421,6 @@ export const KINDS: Kind[] = [
     h: 72,
     r: 72,
     speed: 40,
-    spin: 0,
     scale: [0.8, 1.15],
     color: '#7c8594',
     engines: [-12, -6, 0, 6, 12].map((y) => ({ x: -96, y, r: 5.5, rgb: '120,190,255' })),
@@ -537,261 +455,6 @@ export const KINDS: Kind[] = [
     live(c, t) {
       blink(c, -27, -16, '255,80,80', Math.sin(t * 2.4) > 0.5);
       blink(c, 90, 0, '140,210,255', Math.sin(t * 2.4 + 2) > 0.5);
-    },
-  },
-  {
-    // Container hauler: spine frame carrying painted cargo boxes
-    w: 104,
-    h: 50,
-    r: 38,
-    speed: 75,
-    spin: 0,
-    scale: [0.8, 1.2],
-    color: '#8c8f86',
-    engines: [
-      { x: -47, y: -6, r: 6, rgb: '130,190,255' },
-      { x: -47, y: 6, r: 6, rgb: '130,190,255' },
-    ],
-    paint(c, rng) {
-      metalPoly(c, [34, -4, -44, -4, -44, 4, 34, 4], '#6f736c', rng, { plates: 10, greebles: 16, pipes: 1 });
-      const colors = ['#b0643a', '#3f7d7a', '#c8a24a', '#5c6f9a', '#8b3f3a', '#4d7a4a'];
-      let i = 0;
-      for (const x of [-38, -22, -6, 10]) {
-        for (const y of [-19, 5]) {
-          const base = colors[(i++ + ((rng() * 6) | 0)) % colors.length];
-          metalPoly(c, [x + 14, y, x, y, x, y + 13, x + 14, y + 13], base, rng, { plates: 3, greebles: 2 });
-          c.fillStyle = 'rgba(0,0,0,0.3)';
-          for (let k = x + 2; k < x + 14; k += 2) c.fillRect(k, y + 0.6, 0.3, 11.8);
-          c.fillStyle = 'rgba(255,255,255,0.7)';
-          c.fillRect(x + 2, y + 2, 3, 1.4);
-        }
-      }
-      metalPoly(c, [48, 0, 42, -9, 28, -10, 26, 10, 42, 9], '#c4c7be', rng, { plates: 8, greebles: 12 });
-      glass(c, 41, 0, 4, 5);
-      metalPoly(c, [-42, -11, -50, -11, -50, 11, -42, 11], '#6a6e68', rng, { plates: 4, greebles: 8 });
-      nozzle(c, -49, -6, 3.6);
-      nozzle(c, -49, 6, 3.6);
-    },
-  },
-  {
-    // Orb droid: polished sphere with hatches, antenna and a red eye
-    w: 40,
-    h: 48,
-    r: 17,
-    speed: 65,
-    spin: 0.6,
-    scale: [0.9, 1.4],
-    color: '#d9dde4',
-    engines: [{ x: -14, y: 0, r: 4, rgb: '140,210,255' }],
-    paint(c) {
-      c.strokeStyle = '#8f98a8';
-      c.lineWidth = 0.8;
-      c.beginPath();
-      c.moveTo(-1, -11);
-      c.lineTo(-6, -21);
-      c.stroke();
-      const g = c.createRadialGradient(-4, -5, 1, 0, 0, 13);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.5, '#cfd4dc');
-      g.addColorStop(1, '#5d6470');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(0, 0, 12, 0, TAU);
-      c.fill();
-      c.strokeStyle = 'rgba(60,66,78,0.6)';
-      c.lineWidth = 0.5;
-      for (const r of [5, 9]) {
-        c.beginPath();
-        c.arc(0, 0, r, -1.2, 1.9);
-        c.stroke();
-      }
-      c.fillStyle = '#3d6fb6';
-      c.fillRect(-8, 3, 4, 2.4);
-      c.fillRect(-4, -9, 3, 2);
-      vent(c, -9, -3, 4, 4);
-      const eye = c.createRadialGradient(6, 0, 0, 6, 0, 4);
-      eye.addColorStop(0, '#2a0606');
-      eye.addColorStop(1, '#090a0d');
-      c.fillStyle = eye;
-      c.beginPath();
-      c.arc(6, 0, 4, 0, TAU);
-      c.fill();
-    },
-    live(c, t) {
-      blink(c, 6, 0, '255,50,50', true);
-      blink(c, -6, -21, '255,80,80', Math.sin(t * 4) > 0);
-    },
-  },
-  {
-    // Robed wanderer drifting with a glowing blade
-    w: 56,
-    h: 64,
-    r: 22,
-    speed: 45,
-    spin: 0.5,
-    scale: [0.9, 1.4],
-    color: '#3f4a5a',
-    engines: [],
-    paint(c) {
-      const robe = new Path2D();
-      robe.moveTo(-8, -6);
-      robe.quadraticCurveTo(0, -9, 8, -6);
-      robe.quadraticCurveTo(13, 8, 15, 22);
-      robe.quadraticCurveTo(0, 26, -15, 22);
-      robe.quadraticCurveTo(-13, 8, -8, -6);
-      const g = c.createLinearGradient(-15, -6, 15, 22);
-      g.addColorStop(0, '#6f7c8c');
-      g.addColorStop(0.5, '#3f4a5a');
-      g.addColorStop(1, '#1a2029');
-      c.fillStyle = g;
-      c.fill(robe);
-      c.strokeStyle = 'rgba(30,18,8,0.6)';
-      c.lineWidth = 0.6;
-      for (const x of [-7, -2, 3, 8]) {
-        c.beginPath();
-        c.moveTo(x * 0.6, -3);
-        c.quadraticCurveTo(x, 10, x * 1.4, 22);
-        c.stroke();
-      }
-      c.fillStyle = '#b08a3e';
-      c.fillRect(-10, 5, 20, 2.2);
-      // sleeve reaching to the hilt
-      c.strokeStyle = '#4a5666';
-      c.lineWidth = 4;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(5, -1);
-      c.lineTo(11, 3);
-      c.stroke();
-      c.fillStyle = '#d6b08c';
-      c.beginPath();
-      c.arc(12, 3.5, 1.6, 0, TAU);
-      c.fill();
-      cylinder(c, 11, 1.5, 5, 2.2, '#c0c4ca');
-      // hood
-      const hood = c.createRadialGradient(-2, -14, 1, 0, -12, 9);
-      hood.addColorStop(0, '#5f6b7b');
-      hood.addColorStop(1, '#262d38');
-      c.fillStyle = hood;
-      c.beginPath();
-      c.arc(0, -12, 8.5, 0, TAU);
-      c.fill();
-      const face = c.createRadialGradient(1.5, -11, 0, 1.5, -11, 5);
-      face.addColorStop(0, '#0d0805');
-      face.addColorStop(1, '#2a1a0e');
-      c.fillStyle = face;
-      c.beginPath();
-      c.ellipse(1.5, -11, 4.2, 5, 0, 0, TAU);
-      c.fill();
-    },
-    live(c) {
-      saberBlade(c, 16, 2, 33, -16, '255,190,80');
-    },
-  },
-  {
-    // Jetpack trooper, tumbling
-    w: 52,
-    h: 64,
-    r: 21,
-    speed: 55,
-    spin: 0.7,
-    scale: [0.9, 1.4],
-    color: '#e8ebef',
-    engines: [{ x: -10, y: 16, r: 5, rgb: '255,150,60' }],
-    paint(c, rng) {
-      metalPoly(c, [-8, -4, -14, -4, -14, 13, -8, 13], '#6f7784', rng, { plates: 4, greebles: 6 });
-      nozzle(c, -11, 14.5, 2.4);
-      const armor = (x: number, y: number, w: number, h: number) => {
-        const g = c.createLinearGradient(x, y, x + w, y + h);
-        g.addColorStop(0, '#ffffff');
-        g.addColorStop(0.6, '#d9dde3');
-        g.addColorStop(1, '#8e96a3');
-        c.fillStyle = g;
-        c.beginPath();
-        if ('roundRect' in c) c.roundRect(x, y, w, h, 1.6);
-        else (c as Ctx).rect(x, y, w, h); // Safari < 16
-        c.fill();
-        c.strokeStyle = 'rgba(40,46,58,0.6)';
-        c.lineWidth = 0.4;
-        c.stroke();
-      };
-      armor(-5, 12, 4, 11); // legs
-      armor(1.5, 12, 4, 11);
-      armor(-12, -1, 4, 9); // arms
-      armor(8, -6, 4, 9);
-      armor(-7, -5, 14, 18); // torso
-      c.fillStyle = '#2d333d';
-      c.fillRect(-7, 5, 14, 1.4);
-      c.fillRect(-2, -3, 4, 6);
-      c.fillStyle = 'rgba(80,140,220,0.9)';
-      c.fillRect(-1, -1, 2, 1);
-      const helm = c.createRadialGradient(-2.5, -14.5, 1, 0, -11, 8);
-      helm.addColorStop(0, '#ffffff');
-      helm.addColorStop(0.7, '#d5d9df');
-      helm.addColorStop(1, '#7f8794');
-      c.fillStyle = helm;
-      c.beginPath();
-      c.arc(0, -11, 7.2, 0, TAU);
-      c.fill();
-      const visor = new Path2D();
-      visor.moveTo(-5, -12.5);
-      visor.quadraticCurveTo(0, -14, 5, -12.5);
-      visor.lineTo(4, -8.5);
-      visor.quadraticCurveTo(0, -7.5, -4, -8.5);
-      visor.closePath();
-      c.fillStyle = '#0b0e14';
-      c.fill(visor);
-      c.fillStyle = 'rgba(140,200,255,0.5)';
-      c.fillRect(-3.5, -12.4, 3, 0.8);
-    },
-  },
-  {
-    // Asteroid: lit rock with shaded craters
-    w: 52,
-    h: 52,
-    r: 20,
-    speed: 50,
-    spin: 0.8,
-    scale: [0.9, 1.5],
-    color: '#6d6359',
-    engines: [],
-    paint(c, rng) {
-      const pts: number[] = [];
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * TAU;
-        const r = 17 + rng() * 6;
-        pts.push(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      const rock = path(pts);
-      const g = c.createRadialGradient(-8, -8, 2, 0, 0, 24);
-      g.addColorStop(0, '#a39684');
-      g.addColorStop(0.55, '#6d6359');
-      g.addColorStop(1, '#2c2520');
-      c.fillStyle = g;
-      c.fill(rock);
-      c.save();
-      c.clip(rock);
-      for (let i = 0; i < 260; i++) {
-        c.fillStyle = rng() < 0.5 ? 'rgba(255,240,220,0.12)' : 'rgba(0,0,0,0.18)';
-        c.fillRect(-23 + rng() * 46, -23 + rng() * 46, 0.7, 0.7);
-      }
-      for (let i = 0; i < 9; i++) {
-        const cx = -14 + rng() * 28;
-        const cy = -14 + rng() * 28;
-        const cr = 1.5 + rng() * 4;
-        const cg = c.createLinearGradient(cx - cr, cy - cr, cx + cr, cy + cr);
-        cg.addColorStop(0, 'rgba(0,0,0,0.55)');
-        cg.addColorStop(0.7, 'rgba(0,0,0,0.15)');
-        cg.addColorStop(1, 'rgba(255,240,220,0.35)');
-        c.fillStyle = cg;
-        c.beginPath();
-        c.arc(cx, cy, cr, 0, TAU);
-        c.fill();
-      }
-      c.lineWidth = 6;
-      c.strokeStyle = 'rgba(0,0,0,0.3)';
-      c.stroke(rock);
-      c.restore();
     },
   },
 ];

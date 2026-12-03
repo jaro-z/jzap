@@ -95,7 +95,7 @@ a {
   height: 100%;
   padding: 1.5rem;
   border-radius: 14px;
-  background: linear-gradient(135deg, hsl(252 45% 20% / 0.85), hsl(227 65% 7% / 0.9));
+  background: linear-gradient(135deg, hsl(252 45% 17%), hsl(227 65% 7%));
   border: 1px solid hsl(var(--blue-c) / 0.22);
   box-shadow:
     0 0 0 1px hsl(252 45% 30% / 0.35) inset,

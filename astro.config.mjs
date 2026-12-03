@@ -7,6 +7,7 @@ const site = process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : und
 
 export default defineConfig({
   site,
+  devToolbar: { enabled: false },
   // One small page: inline CSS so first paint needs no extra request.
   build: { inlineStylesheets: 'always' },
 });
