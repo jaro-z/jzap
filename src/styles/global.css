@@ -176,8 +176,7 @@ a.card:active {
 }
 
 /* ---------- buttons ---------- */
-.btn,
-.icon-btn {
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -192,17 +191,10 @@ a.card:active {
     border-color 0.2s,
     box-shadow 0.2s,
     transform 0.2s;
-}
-
-.btn {
   padding: 0 1.2rem;
   font-size: 0.85rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.icon-btn {
-  width: 44px;
 }
 
 .btn.primary {
@@ -211,9 +203,7 @@ a.card:active {
 }
 
 .btn:hover,
-.btn:focus-visible,
-.icon-btn:hover,
-.icon-btn:focus-visible {
+.btn:focus-visible {
   border-color: var(--blue);
   box-shadow: 0 0 18px hsl(var(--blue-c) / 0.4);
   transform: translateY(-2px);
