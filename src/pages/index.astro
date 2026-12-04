@@ -40,7 +40,7 @@ import { EMAIL, EXT, LINKEDIN, links, projects } from '../data/content';
     <Section id="about" title="About">
       <div class="card reveal">
         <div class="prose">
-          <p>I wanted to be a diplomat and ended up in management consulting and startups, which is the same job with worse canapés. You promise big and figure out the details later. Most of my startups now wear the label "inactive," which is startup for "we don't talk about it." The latest one got acquired, and I bring that up as casually as humanly possible, in every conversation, including this one. The rest were a very expensive education in what not to build, and I never skipped class. These days I automate things, because if a computer does the boring part, I get more time for the interesting mistakes.</p>
+          <p>I wanted to be a diplomat and ended up in management consulting and startups, which is the same job with worse canapés. You promise big and figure out the details later. Most of my projects now wear the label "inactive," which is startup for "we don't talk about it." The latest one got acquired, and I bring that up as casually as humanly possible, in every conversation. The rest were a very expensive education in what not to build, and I was a very diligent student. These days I help companies run more efficiently or automate the boring parts away entirely, one contract at a time. If that sounds useful, <a href={`mailto:${EMAIL}`}>get in touch</a>.</p>
         </div>
       </div>
     </Section>
@@ -121,6 +121,11 @@ import { EMAIL, EXT, LINKEDIN, links, projects } from '../data/content';
 
   .prose p {
     margin: 0 0 1em;
+  }
+
+  .prose a {
+    color: var(--gold);
+    text-underline-offset: 3px;
   }
 
   .prose p:last-child {
