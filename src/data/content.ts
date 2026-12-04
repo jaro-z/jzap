@@ -15,9 +15,9 @@ export interface Item {
 
 export const projects: Item[] = [
   { title: 'MemoryLane', description: 'AI process intelligence', href: 'https://trymemorylane.com/', status: 'Acquired' },
-  { title: 'Taskmole', description: 'End-to-end automation', href: 'https://taskmole.co/', status: 'Inactive' },
+  { title: 'Taskmole', description: 'End-to-end automation', status: 'Inactive' },
   { title: 'Stackopera', description: 'B2B software directory for the Czech Republic', href: 'https://stackopera.com/', status: 'Active' },
-  { title: 'Foodated', description: 'Reddit for food and health', href: 'https://foodated.com/', status: 'Inactive' },
+  { title: 'Foodated', description: 'Reddit for food and health', status: 'Inactive' },
   { title: 'Automation Digest', description: 'Overview of all horizontal automation tools on the market', status: 'Inactive' },
 ];
 
